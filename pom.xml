@@ -14,6 +14,9 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- reproducible builds: fixed entry timestamps; update at each release -->
         <project.build.outputTimestamp>2026-12-19T00:00:00Z</project.build.outputTimestamp>
+        <!-- "mvn deploy" installs Clippa on this PC (see the antrun plugin); no repository upload, no ~/.m2 copy -->
+        <maven.install.skip>true</maven.install.skip>
+        <maven.deploy.skip>true</maven.deploy.skip>
     </properties>
 
     <dependencies>
@@ -67,6 +70,34 @@
                                     </manifestEntries>
                                 </transformer>
                             </transformers>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <!-- mvn deploy: copies the jar to %LOCALAPPDATA%\Clippa and makes Clippa start with Windows.
+                     Exit Clippa first (tray menu): a running Clippa keeps the jar locked. -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.2.0</version>
+                <executions>
+                    <execution>
+                        <id>install-on-this-pc</id>
+                        <phase>deploy</phase>
+                        <goals><goal>run</goal></goals>
+                        <configuration>
+                            <target>
+                                <property environment="env"/>
+                                <property name="clippa.dir" value="${env.LOCALAPPDATA}/Clippa"/>
+                                <property name="startup.dir"
+                                          value="${env.APPDATA}/Microsoft/Windows/Start Menu/Programs/Startup"/>
+                                <mkdir dir="${clippa.dir}"/>
+                                <copy file="${project.build.directory}/${project.build.finalName}.jar"
+                                      tofile="${clippa.dir}/clippa.jar" overwrite="true"/>
+                                <!-- "start" lets the batch window close at once; javaw opens no console -->
+                                <echo file="${startup.dir}/clippa.bat" message="start &quot;&quot; javaw -jar &quot;%LOCALAPPDATA%\Clippa\clippa.jar&quot;"/>
+                                <echo level="info" message="Clippa installed: ${clippa.dir}/clippa.jar, starts with Windows (${startup.dir}/clippa.bat)"/>
+                            </target>
                         </configuration>
                     </execution>
                 </executions>

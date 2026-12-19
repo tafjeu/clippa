@@ -30,29 +30,44 @@ The result is a single runnable jar, `target/clippa.jar` (about 400 KB, JNA incl
 
 ## Install
 
-1. Download `clippa-<version>.jar` from [Releases](https://github.com/tafjeu/clippa/releases), or
-   build it (above), and copy it to a folder of its own, e.g. `%LOCALAPPDATA%\Clippa\clippa.jar`.
-   Don't run `target\clippa.jar` itself: a running Clippa keeps its jar locked, so
-   `mvn clean package` could not replace it.
-2. Start it once to try it:
+Clippa is installed as `%LOCALAPPDATA%\Clippa\clippa.jar` and started with Windows by
+`clippa.bat` in the Startup folder. If Clippa is running, exit it first (tray menu, **Exit**):
+a running Clippa keeps its jar locked, so it cannot be replaced.
 
-   ```
-   javaw -jar "%LOCALAPPDATA%\Clippa\clippa.jar"
-   ```
+### From source
 
-   `javaw` opens no console window. Only one Clippa runs at a time; starting it again says so.
-3. To start Clippa with Windows, open the Startup folder (`Win+R`, `shell:startup`) and create
-   `clippa.bat` there with this one line (use the full path of your `javaw.exe` if it is not on
-   the `PATH`, e.g. `"C:\Program Files\Java\jdk-21\bin\javaw.exe"`):
+```
+mvn deploy
+```
+
+This builds the jar, copies it to `%LOCALAPPDATA%\Clippa\clippa.jar` and writes
+`clippa.bat` to the Startup folder (`shell:startup`). Nothing is uploaded anywhere. Then start
+Clippa once (or log on again):
+
+```
+javaw -jar "%LOCALAPPDATA%\Clippa\clippa.jar"
+```
+
+### From a release
+
+1. Download `clippa-<version>.jar` from [Releases](https://github.com/tafjeu/clippa/releases)
+   and save it as `%LOCALAPPDATA%\Clippa\clippa.jar`.
+2. Open the Startup folder (`Win+R`, `shell:startup`) and create `clippa.bat` there with this
+   one line (use the full path of `javaw.exe` if it is not on the `PATH`, e.g.
+   `"C:\Program Files\Java\jdk-21\bin\javaw.exe"`):
 
    ```bat
    start "" javaw -jar "%LOCALAPPDATA%\Clippa\clippa.jar"
    ```
 
-   `start` launches Clippa on its own, so the batch window closes right away. Without it the
-   console window stays open for as long as Clippa runs.
+3. Start Clippa once with the same command without `start ""`, or log on again.
 
-To update, exit Clippa from its tray menu, replace the jar and start it again.
+`start` launches Clippa on its own, so the batch window closes right away; without it the
+console window stays open for as long as Clippa runs. `javaw` opens no console window. Only one
+Clippa runs at a time; starting it again says so.
+
+To update, exit Clippa, run `mvn deploy` again (or replace the jar), and start it again.
+Don't run `target\clippa.jar` itself: while it runs, `mvn package` cannot replace it.
 
 ## Data and privacy
 
