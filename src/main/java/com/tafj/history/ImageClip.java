@@ -1,4 +1,4 @@
-package com.clippa.history;
+package com.tafj.history;
 
 import javax.imageio.ImageIO;
 import java.awt.Dimension;

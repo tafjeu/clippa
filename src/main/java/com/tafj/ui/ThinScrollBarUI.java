@@ -1,4 +1,4 @@
-package com.clippa.ui;
+package com.tafj.ui;
 
 import javax.swing.JButton;
 import javax.swing.JComponent;

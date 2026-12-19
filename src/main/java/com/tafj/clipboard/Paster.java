@@ -1,9 +1,9 @@
-package com.clippa.clipboard;
+package com.tafj.clipboard;
 
-import com.clippa.history.Clip;
-import com.clippa.history.ImageClip;
-import com.clippa.history.TextClip;
-import com.clippa.win32.WindowFocus;
+import com.tafj.history.Clip;
+import com.tafj.history.ImageClip;
+import com.tafj.history.TextClip;
+import com.tafj.win32.WindowFocus;
 import com.sun.jna.Pointer;
 
 import java.awt.Image;

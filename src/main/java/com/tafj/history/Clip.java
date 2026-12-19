@@ -1,4 +1,4 @@
-package com.clippa.history;
+package com.tafj.history;
 
 /** One entry of the clipboard history: text or an image. Immutable. */
 public sealed interface Clip permits TextClip, ImageClip {

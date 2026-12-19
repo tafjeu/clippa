@@ -1,8 +1,8 @@
-package com.clippa.ui;
+package com.tafj.ui;
 
-import com.clippa.history.Clip;
-import com.clippa.history.ImageClip;
-import com.clippa.history.TextClip;
+import com.tafj.history.Clip;
+import com.tafj.history.ImageClip;
+import com.tafj.history.TextClip;
 
 import javax.swing.BorderFactory;
 import javax.swing.Icon;

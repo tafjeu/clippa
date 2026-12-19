@@ -1,6 +1,6 @@
-package com.clippa.history;
+package com.tafj.history;
 
-import com.clippa.win32.Dpapi;
+import com.tafj.win32.Dpapi;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;

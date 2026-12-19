@@ -1,4 +1,4 @@
-package com.clippa.win32;
+package com.tafj.win32;
 
 import com.sun.jna.Native;
 import com.sun.jna.Pointer;

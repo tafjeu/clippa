@@ -1,8 +1,8 @@
-package com.clippa.clipboard;
+package com.tafj.clipboard;
 
-import com.clippa.history.ClipHistory;
-import com.clippa.history.ImageClip;
-import com.clippa.win32.Win32;
+import com.tafj.history.ClipHistory;
+import com.tafj.history.ImageClip;
+import com.tafj.win32.Win32;
 
 import com.sun.jna.Pointer;
 import com.sun.jna.WString;
@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.BiFunction;
 
 /**
- * Reads the clipboard when Windows reports a change ({@link com.clippa.win32.NativeEvents}) and
+ * Reads the clipboard when Windows reports a change ({@link com.tafj.win32.NativeEvents}) and
  * adds its text or image to the history. Reading happens on a worker thread, so the Windows
  * message loop never waits.
  * <p>

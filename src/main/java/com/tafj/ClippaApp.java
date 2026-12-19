@@ -1,11 +1,11 @@
-package com.clippa;
+package com.tafj;
 
-import com.clippa.clipboard.ClipboardWatcher;
-import com.clippa.history.ClipHistory;
-import com.clippa.history.HistoryStore;
-import com.clippa.ui.PopupWindow;
-import com.clippa.ui.TrayManager;
-import com.clippa.win32.NativeEvents;
+import com.tafj.clipboard.ClipboardWatcher;
+import com.tafj.history.ClipHistory;
+import com.tafj.history.HistoryStore;
+import com.tafj.ui.PopupWindow;
+import com.tafj.ui.TrayManager;
+import com.tafj.win32.NativeEvents;
 
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;

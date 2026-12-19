@@ -1,4 +1,4 @@
-package com.clippa.history;
+package com.tafj.history;
 
 import java.util.ArrayList;
 import java.util.List;

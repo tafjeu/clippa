@@ -1,4 +1,4 @@
-package com.clippa.ui;
+package com.tafj.ui;
 
 import java.awt.AWTException;
 import java.awt.Color;

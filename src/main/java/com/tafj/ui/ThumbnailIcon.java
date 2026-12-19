@@ -1,6 +1,6 @@
-package com.clippa.ui;
+package com.tafj.ui;
 
-import com.clippa.history.ImageClip;
+import com.tafj.history.ImageClip;
 
 import javax.swing.Icon;
 import java.awt.Component;

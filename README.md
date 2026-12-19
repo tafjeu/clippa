@@ -89,8 +89,8 @@ first start.
 
 | Package | |
 |---|---|
-| `com.clippa` | `ClippaApp`: start-up, single instance, log, shutdown |
-| `com.clippa.win32` | Win32 calls through core JNA: hotkey and clipboard events, focus, DPAPI, dark mode |
-| `com.clippa.clipboard` | reads the clipboard on change (text, PNG, DIB), writes the chosen item back |
-| `com.clippa.history` | the history (`ClipHistory`), its items and the encrypted store |
-| `com.clippa.ui` | popup window, list rows, theme, tray icon |
+| `com.tafj` | `ClippaApp`: start-up, single instance, log, shutdown |
+| `com.tafj.win32` | Win32 calls through core JNA: hotkey and clipboard events, focus, DPAPI, dark mode |
+| `com.tafj.clipboard` | reads the clipboard on change (text, PNG, DIB), writes the chosen item back |
+| `com.tafj.history` | the history (`ClipHistory`), its items and the encrypted store |
+| `com.tafj.ui` | popup window, list rows, theme, tray icon |

@@ -1,4 +1,4 @@
-package com.clippa.clipboard;
+package com.tafj.clipboard;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;

@@ -62,7 +62,7 @@
                             </filters>
                             <transformers>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>com.clippa.ClippaApp</mainClass>
+                                    <mainClass>com.tafj.ClippaApp</mainClass>
                                     <manifestEntries>
                                         <Implementation-Version>${project.version}</Implementation-Version>
                                         <!-- JNA calls native code: no warning on newer Java versions -->

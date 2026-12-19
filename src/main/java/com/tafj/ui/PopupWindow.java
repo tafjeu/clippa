@@ -1,12 +1,12 @@
-package com.clippa.ui;
+package com.tafj.ui;
 
-import com.clippa.clipboard.Paster;
-import com.clippa.history.Clip;
-import com.clippa.history.ClipHistory;
-import com.clippa.history.ImageClip;
-import com.clippa.history.TextClip;
-import com.clippa.win32.SystemTheme;
-import com.clippa.win32.WindowFocus;
+import com.tafj.clipboard.Paster;
+import com.tafj.history.Clip;
+import com.tafj.history.ClipHistory;
+import com.tafj.history.ImageClip;
+import com.tafj.history.TextClip;
+import com.tafj.win32.SystemTheme;
+import com.tafj.win32.WindowFocus;
 
 import com.sun.jna.Pointer;
 
