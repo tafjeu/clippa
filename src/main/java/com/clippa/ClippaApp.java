@@ -26,9 +26,8 @@ import java.time.LocalDateTime;
 /** Entry point: a small clipboard history manager (text and images, Windows x64). */
 public final class ClippaApp {
 
-    private static final int MAX_ITEMS = 200;
-    /** Images are large (kept in memory and on disk), so fewer of them. */
-    private static final int MAX_IMAGES = 30;
+    /** Most entries kept, text and images together; the oldest go first. */
+    private static final int MAX_ITEMS = 1000;
     private static final String HOTKEY_NAME = "Ctrl+`";
     private static final long MAX_LOG_BYTES = 1_000_000;
 
@@ -37,7 +36,7 @@ public final class ClippaApp {
     /** Problems found before {@link #redirectErrors} opened the log. */
     private static final StringBuilder STARTUP_NOTES = new StringBuilder();
 
-    private final ClipHistory history = new ClipHistory(MAX_ITEMS, MAX_IMAGES);
+    private final ClipHistory history = new ClipHistory(MAX_ITEMS);
     private final HistoryStore store;
     private final ClipboardWatcher watcher = new ClipboardWatcher(history);
     private TrayManager tray;

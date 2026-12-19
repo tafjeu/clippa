@@ -7,7 +7,7 @@ you paste any of them again from a popup.
   to choose, **Enter** to put the item on the clipboard and go back to the window you came
   from (then paste with Ctrl+V). **Esc** closes the popup.
 - The tray icon opens the history, clears it, or exits Clippa.
-- Keeps the last 200 items, of which at most 30 images. Copying an item again moves it to the top.
+- Keeps the last 1000 items, text and images alike. Copying an item again moves it to the top.
 - Follows the Windows light/dark app mode.
 
 ## Requirements

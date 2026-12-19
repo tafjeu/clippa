@@ -11,15 +11,10 @@ public final class ClipHistory {
     private final List<Clip> items = new ArrayList<>();
     private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
     private final int maxItems;
-    private final int maxImages;
 
-    /**
-     * @param maxItems  most entries kept in all
-     * @param maxImages most image entries kept (images are large); the oldest go first
-     */
-    public ClipHistory(int maxItems, int maxImages) {
+    /** @param maxItems most entries kept, text and images together; the oldest go first */
+    public ClipHistory(int maxItems) {
         this.maxItems = maxItems;
-        this.maxImages = maxImages;
     }
 
     /** Adds text on top; an existing equal entry is moved to the top instead of duplicated. */
@@ -89,14 +84,8 @@ public final class ClipHistory {
         return clip != null && !(clip instanceof TextClip t && t.text().isBlank());
     }
 
-    /** Drops the oldest images over maxImages, then the oldest items over maxItems. */
+    /** Drops the oldest items over maxItems. */
     private void trim() {
-        int images = 0;
-        for (int i = 0; i < items.size(); i++) {
-            if (items.get(i) instanceof ImageClip && ++images > maxImages) {
-                items.remove(i--);
-            }
-        }
         while (items.size() > maxItems) {
             items.remove(items.size() - 1);
         }
