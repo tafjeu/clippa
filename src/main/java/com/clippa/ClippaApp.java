@@ -124,10 +124,7 @@ public final class ClippaApp {
         PopupWindow popup = new PopupWindow(history);
         tray = new TrayManager(HOTKEY_NAME,
                 () -> popup.showFor(null), // from the tray: copy only, no paste target
-                () -> {
-                    store.forgetUnreadableImages();
-                    history.clear();
-                },
+                history::clear,
                 this::exit);
 
         NativeEvents events = new NativeEvents(NativeEvents.MOD_CONTROL, NativeEvents.VK_OEM_3,

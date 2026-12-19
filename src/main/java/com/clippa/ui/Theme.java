@@ -1,5 +1,7 @@
 package com.clippa.ui;
 
+import com.clippa.history.ImageClip;
+
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics;
@@ -88,8 +90,8 @@ final class Theme {
     static final Font SMALL = new Font(FAMILY, Font.PLAIN, 11);
 
     /** Thumbnail box at the left of an image row. */
-    static final int LEAD_WIDTH = 56;
-    static final int LEAD_HEIGHT = 40;
+    static final int LEAD_WIDTH = ImageClip.THUMB_WIDTH;
+    static final int LEAD_HEIGHT = ImageClip.THUMB_HEIGHT;
     static final int ROW_PAD_V = 9;
     static final int ROW_PAD_H = 12;
     /** Width of the selection bar at the left edge of a row. */

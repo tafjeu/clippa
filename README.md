@@ -44,7 +44,7 @@ Everything stays on your PC, in `%USERPROFILE%\.clippa`:
 | File | Content |
 |---|---|
 | `history.dat` | the history, encrypted with Windows DPAPI: only your Windows account on this PC can read it |
-| `images\*.dat` | one encrypted PNG per image in the history |
+| `images\*.dat` | one encrypted PNG per image in the history; read only when the image is pasted (the popup shows a small thumbnail kept in `history.dat`), so many images cost almost no memory |
 | `clippa.log` | errors only (no clipboard content); rotated at 1 MB to `clippa.log.1` |
 | `clippa.lock` | prevents a second running instance |
 

@@ -3,10 +3,10 @@ package com.clippa.history;
 import com.clippa.win32.Dpapi;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
-import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
@@ -25,9 +25,11 @@ import java.util.function.Supplier;
  * can read it. Inside the encryption: one item per line, newest item first:
  * <ul>
  *   <li>text: Base64 of the UTF-8 text (items with line breaks need no escaping);</li>
- *   <li>image: {@code I:<id>:<width>:<height>}; the PNG is in {@code images/<id>.dat} next to the
+ *   <li>image: {@code I:<id>:<width>:<height>:<thumbnail>} (thumbnail: Base64 PNG; missing in
+ *       older files, then made once at load); the PNG is in {@code images/<id>.dat} next to the
  *       history file, also DPAPI-encrypted. Each image file is written once, so a new text clip
- *       does not re-encrypt every image, and files no longer in the history are deleted.</li>
+ *       does not re-encrypt every image, and files no longer in the history are deleted. Image
+ *       files are read only when the picture is needed ({@link ImageClip#png()}).</li>
  * </ul>
  * Base64 never contains ':', so the {@code I:} prefix cannot be mistaken for text.
  * <p>
@@ -47,8 +49,6 @@ public final class HistoryStore {
         return t;
     });
     private ScheduledFuture<?> pending;
-    /** Image lines whose file could not be read (maybe only locked for a moment): written back, retried next start. */
-    private final List<String> unreadableImageLines = new ArrayList<>();
     /** The history file exists but could not be read nor moved aside: never overwrite it this session. */
     private boolean saveDisabled;
 
@@ -126,29 +126,38 @@ public final class HistoryStore {
         }
     }
 
-    /** "Clear history": also forget the images that could not be read at start-up. */
-    public synchronized void forgetUnreadableImages() {
-        unreadableImageLines.clear();
-    }
-
-    /** Writes the image files that do not exist yet; returns the file names of all images in the history. */
+    /**
+     * Writes the image files that do not exist yet, after which their clips drop the in-memory PNG;
+     * returns the file names of all images in the history.
+     */
     private Set<String> writeImages(List<Clip> items) throws IOException {
         Set<String> names = new HashSet<>();
-        for (String line : unreadableImageLines) {
-            names.add(line.split(":")[1] + IMAGE_EXT);
-        }
         for (Clip c : items) {
             if (c instanceof ImageClip img) {
                 String name = img.id() + IMAGE_EXT;
                 names.add(name);
                 Path f = imageDir.resolve(name);
                 if (!Files.exists(f)) {
+                    byte[] png = img.unstoredPng();
+                    if (png == null) {
+                        System.err.println("Missing image " + f); // deleted from outside; dropped at next start
+                        continue;
+                    }
                     Files.createDirectories(imageDir);
-                    writeAtomically(f, Dpapi.protect(img.png()));
+                    writeAtomically(f, Dpapi.protect(png));
                 }
+                img.markStored(() -> readImage(f));
             }
         }
         return names;
+    }
+
+    private static byte[] readImage(Path f) {
+        try {
+            return Dpapi.unprotect(Files.readAllBytes(f));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private boolean hasUnreadableHistory() {
@@ -184,14 +193,12 @@ public final class HistoryStore {
         StringBuilder sb = new StringBuilder();
         for (Clip c : items) {
             if (c instanceof ImageClip i) {
-                sb.append(IMAGE_PREFIX).append(i.id()).append(':').append(i.width()).append(':').append(i.height());
+                sb.append(IMAGE_PREFIX).append(i.id()).append(':').append(i.width()).append(':').append(i.height())
+                        .append(':').append(Base64.getEncoder().encodeToString(i.thumbnailPng()));
             } else {
                 sb.append(Base64.getEncoder().encodeToString(((TextClip) c).text().getBytes(StandardCharsets.UTF_8)));
             }
             sb.append('\n');
-        }
-        for (String line : unreadableImageLines) {
-            sb.append(line).append('\n');
         }
         return sb.toString().getBytes(StandardCharsets.US_ASCII);
     }
@@ -219,27 +226,33 @@ public final class HistoryStore {
         return result;
     }
 
-    /** Reads {@code I:<id>:<w>:<h>}; null if the image file is missing or unreadable. */
+    /**
+     * Reads {@code I:<id>:<w>:<h>[:<thumbnail>]}; null if the image file is missing. The image file is
+     * read only when the image is pasted, or once here for an old line without a thumbnail.
+     */
     private ImageClip loadImage(String line) {
         String[] parts = line.split(":");
-        if (parts.length != 4 || !parts[1].matches("[0-9a-f]{64}")) {
+        if (parts.length < 4 || parts.length > 5 || !parts[1].matches("[0-9a-f]{64}")) {
             throw new IllegalArgumentException("Bad image line");
         }
         Path f = imageDir.resolve(parts[1] + IMAGE_EXT);
-        try {
-            byte[] png = Dpapi.unprotect(Files.readAllBytes(f));
-            return new ImageClip(png, Integer.parseInt(parts[2]), Integer.parseInt(parts[3]), parts[1]);
-        } catch (NoSuchFileException e) { // gone for good: dropped
+        if (!Files.exists(f)) {
             System.err.println("Missing image " + f);
             return null;
-        } catch (IOException e) { // maybe only locked for a moment: keep the line and the file
-            unreadableImageLines.add(line);
-            System.err.println("Cannot read image " + f + ": " + e.getMessage());
-            return null;
-        } catch (IllegalStateException e) { // cannot be decrypted: dropped
-            System.err.println("Cannot read image " + f + ": " + e.getMessage());
-            return null;
         }
+        byte[] thumb;
+        if (parts.length == 5) {
+            thumb = Base64.getDecoder().decode(parts[4]);
+        } else {
+            try {
+                thumb = ImageClip.thumbnailPng(readImage(f));
+            } catch (RuntimeException e) {
+                System.err.println("Cannot read image " + f + ": " + e);
+                return null;
+            }
+        }
+        return ImageClip.stored(() -> readImage(f), Integer.parseInt(parts[2]), Integer.parseInt(parts[3]),
+                parts[1], thumb);
     }
 
     private static boolean moveAside(Path f) {

@@ -14,7 +14,6 @@ import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
 import javax.swing.Icon;
-import javax.swing.ImageIcon;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
@@ -26,7 +25,6 @@ import javax.swing.JToolTip;
 import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
 import javax.swing.ScrollPaneConstants;
-import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
@@ -53,7 +51,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -68,8 +65,6 @@ public final class PopupWindow {
 
     private static final int WIDTH = 540;
     private static final int HEIGHT = 480;
-    private static final int TIP_MAX_WIDTH = 480;
-    private static final int TIP_MAX_HEIGHT = 360;
 
     private final ClipHistory history;
     private final JDialog dialog = new JDialog();
@@ -80,28 +75,18 @@ public final class PopupWindow {
     private final Map<String, ThumbnailIcon> thumbnails = new HashMap<>();
     private final ClipRenderer renderer = new ClipRenderer(this::thumbnail);
     private final JList<Clip> list = new JList<>(model) {
-        /** The image under the mouse when the tooltip text was last asked for; null on a text row. */
-        private ImageClip tipImage;
-
         @Override
         public String getToolTipText(MouseEvent e) {
-            tipImage = null;
             int i = rowAt(e.getPoint());
             if (i < 0) {
                 return null;
             }
-            if (model.get(i) instanceof ImageClip img) {
-                tipImage = img;
-                // never shown (ImageToolTip paints the picture), but must differ per image, or moving
-                // between two images of the same size would keep the first tooltip
-                return img.label() + " " + img.id();
-            }
-            return textTip(((TextClip) model.get(i)).text(), i);
+            return model.get(i) instanceof TextClip t ? textTip(t.text(), i) : null; // an image row shows all it has
         }
 
         @Override
         public JToolTip createToolTip() {
-            JToolTip tip = tipImage == null ? super.createToolTip() : new ImageToolTip(tipImage);
+            JToolTip tip = super.createToolTip();
             tip.setComponent(this);
             styleToolTip(tip);
             return tip;
@@ -432,7 +417,7 @@ public final class PopupWindow {
     }
 
     private Icon thumbnail(ImageClip img) {
-        return thumbnails.computeIfAbsent(img.id(), id -> new ThumbnailIcon(img, Theme.LEAD_WIDTH, Theme.LEAD_HEIGHT));
+        return thumbnails.computeIfAbsent(img.id(), id -> new ThumbnailIcon(img));
     }
 
     private static void paintEmptyState(Graphics g, JComponent c, String heading, String detail) {
@@ -505,41 +490,6 @@ public final class PopupWindow {
         @Override
         public int getIconHeight() {
             return SIZE;
-        }
-    }
-
-    /** A tooltip showing an image, scaled down to TIP_MAX_WIDTH x TIP_MAX_HEIGHT, with its size below. */
-    private static final class ImageToolTip extends JToolTip {
-
-        ImageToolTip(ImageClip clip) {
-            setLayout(new BorderLayout());
-            JLabel label = new JLabel(clip.label(), SwingConstants.CENTER);
-            label.setHorizontalTextPosition(SwingConstants.CENTER);
-            label.setVerticalTextPosition(SwingConstants.BOTTOM);
-            label.setIconTextGap(6);
-            label.setFont(Theme.SMALL);
-            label.setForeground(Theme.colors().muted());
-            try {
-                BufferedImage image = clip.image();
-                Dimension d = ThumbnailIcon.fit(clip.width(), clip.height(), TIP_MAX_WIDTH, TIP_MAX_HEIGHT);
-                boolean smaller = d.width < clip.width() || d.height < clip.height();
-                label.setIcon(new ImageIcon(smaller ? ThumbnailIcon.scale(image, d.width, d.height) : image));
-            } catch (RuntimeException e) {
-                System.err.println("Cannot show " + clip + ": " + e);
-            }
-            add(label, BorderLayout.CENTER);
-        }
-
-        @Override
-        public Dimension getPreferredSize() {
-            return getLayout().preferredLayoutSize(this); // the label, plus the tooltip border's insets
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            // background only: the tooltip UI would paint the (technical) tip text over the picture
-            g.setColor(getBackground());
-            g.fillRect(0, 0, getWidth(), getHeight());
         }
     }
 }
