@@ -1,0 +1,59 @@
+# Clippa
+
+A small clipboard history manager for Windows: it remembers the text and images you copy and lets
+you paste any of them again from a popup.
+
+- **Ctrl+`** opens the history at the mouse cursor. Type to search, **↑/↓** (and Page Up/Down)
+  to choose, **Enter** to put the item on the clipboard and go back to the window you came
+  from (then paste with Ctrl+V). **Esc** closes the popup.
+- The tray icon opens the history, clears it, or exits Clippa.
+- Keeps the last 200 items, of which at most 30 images. Copying an item again moves it to the top.
+- Follows the Windows light/dark app mode.
+
+## Requirements
+
+- Windows 10 or 11, x64
+- Java 21 or later (64-bit)
+
+## Build
+
+```
+mvn clean package
+```
+
+The result is a single runnable jar, `target/clippa.jar` (about 400 KB, JNA included).
+
+## Run
+
+```
+javaw -jar target\clippa.jar
+```
+
+To start it with Windows, put a shortcut to that command in the Startup folder
+(`Win+R`, `shell:startup`). Only one Clippa runs at a time; starting it again says so.
+
+## Data and privacy
+
+Everything stays on your PC, in `%USERPROFILE%\.clippa`:
+
+| File | Content |
+|---|---|
+| `history.dat` | the history, encrypted with Windows DPAPI: only your Windows account on this PC can read it |
+| `images\*.dat` | one encrypted PNG per image in the history |
+| `clippa.log` | errors only (no clipboard content); rotated at 1 MB to `clippa.log.1` |
+| `clippa.lock` | prevents a second running instance |
+
+If `history.dat` cannot be decrypted (for example, copied from another account), it is renamed to
+`history.dat.unreadable-<time>` and Clippa starts with an empty history; images are kept while
+such a file exists. The data folder of the old name, `~/.jditto`, is renamed to `~/.clippa` on
+first start.
+
+## Source layout
+
+| Package | |
+|---|---|
+| `com.clippa` | `ClippaApp`: start-up, single instance, log, shutdown |
+| `com.clippa.win32` | Win32 calls through core JNA: hotkey and clipboard events, focus, DPAPI, dark mode |
+| `com.clippa.clipboard` | reads the clipboard on change (text, PNG, DIB), writes the chosen item back |
+| `com.clippa.history` | the history (`ClipHistory`), its items and the encrypted store |
+| `com.clippa.ui` | popup window, list rows, theme, tray icon |

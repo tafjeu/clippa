@@ -1,0 +1,6 @@
+# Maven build output
+target/
+
+# IntelliJ: personal files (shared project settings in .idea/ stay versioned)
+.idea/
+*.iml
