@@ -67,18 +67,11 @@ final class ClipRenderer extends JPanel implements ListCellRenderer<Clip> {
         setBackground(isSelected ? c.selectedBackground()
                 : index == hoverIndex ? c.hoverBackground()
                 : index % 2 == 0 ? c.background() : c.stripeBackground());
-        switch (clip) {
-            case ImageClip img -> {
-                thumbnail.setIcon(thumbnails.apply(img));
-                thumbnail.setVisible(true);
-                title.setText("Image  ·  " + img.width() + " × " + img.height());
-            }
-            case TextClip t -> {
-                thumbnail.setIcon(null);
-                thumbnail.setVisible(false);
-                title.setText(titleOf(t.text()));
-            }
-        }
+        ImageClip img = clip instanceof ImageClip i ? i : null;
+        thumbnail.setIcon(img == null ? null : thumbnails.apply(img));
+        thumbnail.setVisible(img != null);
+        title.setText(img == null ? titleOf(((TextClip) clip).text())
+                : "Image  ·  " + img.width() + " × " + img.height());
         return this;
     }
 

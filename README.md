@@ -13,7 +13,7 @@ you paste any of them again from a popup.
 ## Requirements
 
 - Windows 10 or 11, x64
-- Java 21 or later (64-bit)
+- Java 17 or later (64-bit)
 
 ## Download
 

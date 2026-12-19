@@ -90,15 +90,13 @@ public final class PopupWindow {
             if (i < 0) {
                 return null;
             }
-            return switch (model.get(i)) {
-                case ImageClip img -> {
-                    tipImage = img;
-                    // never shown (ImageToolTip paints the picture), but must differ per image, or moving
-                    // between two images of the same size would keep the first tooltip
-                    yield img.label() + " " + img.id();
-                }
-                case TextClip t -> textTip(t.text(), i);
-            };
+            if (model.get(i) instanceof ImageClip img) {
+                tipImage = img;
+                // never shown (ImageToolTip paints the picture), but must differ per image, or moving
+                // between two images of the same size would keep the first tooltip
+                return img.label() + " " + img.id();
+            }
+            return textTip(((TextClip) model.get(i)).text(), i);
         }
 
         @Override

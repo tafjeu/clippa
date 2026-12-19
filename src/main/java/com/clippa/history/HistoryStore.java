@@ -183,11 +183,10 @@ public final class HistoryStore {
     private byte[] encode(List<Clip> items) {
         StringBuilder sb = new StringBuilder();
         for (Clip c : items) {
-            switch (c) {
-                case TextClip t -> sb.append(Base64.getEncoder()
-                        .encodeToString(t.text().getBytes(StandardCharsets.UTF_8)));
-                case ImageClip i -> sb.append(IMAGE_PREFIX).append(i.id())
-                        .append(':').append(i.width()).append(':').append(i.height());
+            if (c instanceof ImageClip i) {
+                sb.append(IMAGE_PREFIX).append(i.id()).append(':').append(i.width()).append(':').append(i.height());
+            } else {
+                sb.append(Base64.getEncoder().encodeToString(((TextClip) c).text().getBytes(StandardCharsets.UTF_8)));
             }
             sb.append('\n');
         }

@@ -30,11 +30,9 @@ public final class Paster {
     private static boolean copy(Clip clip) {
         Transferable content;
         try {
-            content = switch (clip) {
-                case TextClip t -> new StringSelection(t.text());
-                // AWT offers it to Windows as CF_DIB and PNG (keeps transparency where the target reads PNG)
-                case ImageClip i -> new ImageSelection(i.image());
-            };
+            // AWT offers an image to Windows as CF_DIB and PNG (keeps transparency where the target reads PNG)
+            content = clip instanceof ImageClip i ? new ImageSelection(i.image())
+                    : new StringSelection(((TextClip) clip).text());
         } catch (RuntimeException e) {
             System.err.println("Cannot decode image: " + e); // never log clip text
             return false;
