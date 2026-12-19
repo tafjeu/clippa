@@ -28,14 +28,31 @@ mvn clean package
 
 The result is a single runnable jar, `target/clippa.jar` (about 400 KB, JNA included).
 
-## Run
+## Install
 
-```
-javaw -jar target\clippa.jar
-```
+1. Download `clippa-<version>.jar` from [Releases](https://github.com/tafjeu/clippa/releases), or
+   build it (above), and copy it to a folder of its own, e.g. `%LOCALAPPDATA%\Clippa\clippa.jar`.
+   Don't run `target\clippa.jar` itself: a running Clippa keeps its jar locked, so
+   `mvn clean package` could not replace it.
+2. Start it once to try it:
 
-To start it with Windows, put a shortcut to that command in the Startup folder
-(`Win+R`, `shell:startup`). Only one Clippa runs at a time; starting it again says so.
+   ```
+   javaw -jar "%LOCALAPPDATA%\Clippa\clippa.jar"
+   ```
+
+   `javaw` opens no console window. Only one Clippa runs at a time; starting it again says so.
+3. To start Clippa with Windows, open the Startup folder (`Win+R`, `shell:startup`) and create
+   `clippa.bat` there with this one line (use the full path of your `javaw.exe` if it is not on
+   the `PATH`, e.g. `"C:\Program Files\Java\jdk-21\bin\javaw.exe"`):
+
+   ```bat
+   start "" javaw -jar "%LOCALAPPDATA%\Clippa\clippa.jar"
+   ```
+
+   `start` launches Clippa on its own, so the batch window closes right away. Without it the
+   console window stays open for as long as Clippa runs.
+
+To update, exit Clippa from its tray menu, replace the jar and start it again.
 
 ## Data and privacy
 
