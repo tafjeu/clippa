@@ -15,6 +15,11 @@ you paste any of them again from a popup.
 - Windows 10 or 11, x64
 - Java 21 or later (64-bit)
 
+## Download
+
+The runnable jar of each version is on the [Releases](https://github.com/tafjeu/clippa/releases) page.
+Every push builds it too (Actions, artifact `clippa-jar`).
+
 ## Build
 
 ```

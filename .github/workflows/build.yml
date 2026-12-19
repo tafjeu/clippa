@@ -1,0 +1,62 @@
+name: Build
+
+# Every push and pull request builds the jar and keeps it as a workflow artifact.
+# A tag v<version> (matching the pom version) also publishes it as a GitHub release.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build
+        run: mvn -B -ntp clean package
+
+      - name: Check tag matches pom version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(mvn -B -q -ntp help:evaluate -Dexpression=project.version -DforceStdout)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match pom version $version"
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clippa-jar
+          path: target/clippa.jar
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: clippa-jar
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv clippa.jar "clippa-${GITHUB_REF_NAME#v}.jar"
+          gh release create "$GITHUB_REF_NAME" "clippa-${GITHUB_REF_NAME#v}.jar" \
+            --repo "$GITHUB_REPOSITORY" --title "Clippa ${GITHUB_REF_NAME#v}" --generate-notes
